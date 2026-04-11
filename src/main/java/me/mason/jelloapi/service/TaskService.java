@@ -2,6 +2,7 @@ package me.mason.jelloapi.service;
 
 import me.mason.jelloapi.model.Task;
 import me.mason.jelloapi.repository.TaskRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,11 +11,8 @@ import java.util.Optional;
 @Service
 public class TaskService {
 
-    private final TaskRepository repository;
-
-    public TaskService(TaskRepository repository) {
-        this.repository = repository;
-    }
+    @Autowired
+    private TaskRepository repository;
 
     public List<Task> getAllTasks() {
         return repository.findAll();
@@ -58,7 +56,7 @@ public class TaskService {
 
     public Optional<Task> toggleTaskCompletion(Long id) {
         return repository.findById(id).map(task -> {
-            task.setCompleted(!task.isCompleted());
+            task.setCompleted(!task.getCompleted());
             return repository.save(task);
         });
     }

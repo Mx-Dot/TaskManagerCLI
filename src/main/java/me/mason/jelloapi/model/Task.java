@@ -1,6 +1,8 @@
 package me.mason.jelloapi.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.Objects;
 
@@ -8,12 +10,20 @@ import java.util.Objects;
 @Table(name = "task")
 public class Task {
 
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
+    @Getter
+    @Column(nullable = false, unique = true)
     private String name;
-    private boolean completed;
+
+    @Setter
+    @Getter
+    @Column(nullable = false)
+    private Boolean completed;
 
     protected Task() {
     }
@@ -21,26 +31,6 @@ public class Task {
     public Task(String name) {
         this.name = name;
         this.completed = false;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return this.name;
-    }
-
-    public boolean isCompleted() {
-        return this.completed;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setCompleted(boolean completed) {
-        this.completed = completed;
     }
 
     @Override
