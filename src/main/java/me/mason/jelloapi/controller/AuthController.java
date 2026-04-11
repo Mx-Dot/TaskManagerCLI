@@ -1,10 +1,9 @@
 package me.mason.jelloapi.controller;
 
 import jakarta.validation.Valid;
-import me.mason.jelloapi.dto.user.RegistrationRequest;
-import me.mason.jelloapi.dto.user.UserResponse;
+import me.mason.jelloapi.dto.user.*;
 import me.mason.jelloapi.service.AuthService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -13,20 +12,36 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/auth")
 public class AuthController {
 
-    @Autowired
-    private AuthService authService;
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegistrationRequest request) {
-        final UserResponse createdUser = authService.register(request.username(), request.password());
+        UserResponse createdUser = authService.register(request.username(), request.password());
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
+    }
 
-        return ResponseEntity.ok(createdUser);
+    @PostMapping("/login")
+    public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok(authService.login(request.username(), request.password()));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<TokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        return ResponseEntity.ok(authService.refreshToken(request.refreshToken()));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody LogoutRequest request) {
+        authService.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")
     public ResponseEntity<UserResponse> me(Authentication authentication) {
-        final UserResponse currentUser = authService.getCurrentUser(authentication.getName());
-
-        return ResponseEntity.ok(currentUser);
+        return ResponseEntity.ok(authService.getCurrentUser(authentication.getName()));
     }
 }
