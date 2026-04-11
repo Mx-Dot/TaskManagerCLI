@@ -47,6 +47,31 @@ Data JPA**, **Flyway**, **PostgreSQL**, and **Java 17**.
 - `src/main/resources/db/migration` — Flyway migration scripts
 - `src/main/resources/application.properties` — application configuration
 
+## API Documentation
+
+> Base URL: `http://localhost:8080`
+
+### Authentication Endpoints
+
+| Method | Path             | Auth Required | Description                                    |
+|--------|------------------|--------------:|------------------------------------------------|
+| POST   | `/auth/register` |            No | Register a new user                            |
+| POST   | `/auth/login`    |            No | Authenticate and receive tokens                |
+| POST   | `/auth/refresh`  |            No | Refresh the access token using a refresh token |
+| POST   | `/auth/logout`   |            No | Revoke a refresh token                         |
+| GET    | `/auth/me`       |           Yes | Get the currently authenticated user           |
+
+### Task Endpoints
+
+| Method | Path          | Auth Required | Description            |
+|--------|---------------|--------------:|------------------------|
+| GET    | `/tasks`      |           Yes | Get all tasks          |
+| POST   | `/tasks`      |           Yes | Create a new task      |
+| GET    | `/tasks/{id}` |           Yes | Get a task by ID       |
+| PUT    | `/tasks/{id}` |           Yes | Update a task by ID    |
+| PATCH  | `/tasks/{id}` |           Yes | Toggle task completion |
+| DELETE | `/tasks/{id}` |           Yes | Delete a task by ID    |
+
 ---
 
 ## Requirements
@@ -63,3 +88,20 @@ Before running the application, make sure you have:
 ## Quick Start
 
 ### 1. Clone the repository
+
+bash git clone <repository-url>
+
+### 2. Create a PostgreSQL database
+
+There a few ways to do this; We'll use the `compose.yaml` file provided in the repository
+`cd JelloAPI`, then run
+`docker compose up -d`
+
+### 3. Configure application properties
+
+Update the `application.properties` file with your PostgreSQL database connection details.
+Make sure you also change the `security.jwt.secret` property to a strong secret key.
+
+### 4. Run the application
+
+`bash gradlew bootRun`
