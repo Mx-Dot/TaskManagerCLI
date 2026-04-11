@@ -21,7 +21,16 @@ public class TaskService {
     }
 
     public Task createTask(String name) {
-        Task task = new Task(name);
+        final String trimmedName = name.trim();
+
+        if (trimmedName.isEmpty()) {
+            throw new IllegalArgumentException("Task name cannot be blank");
+        }
+
+        if (repository.existsByNameIgnoreCase(trimmedName))
+            throw new IllegalArgumentException("Task with name " + trimmedName + " already exists");
+
+        final Task task = new Task(trimmedName);
         return repository.save(task);
     }
 
@@ -30,8 +39,18 @@ public class TaskService {
     }
 
     public Optional<Task> updateTask(Long id, String name, boolean completed) {
+        final String trimmedName = name.trim();
+
+        if (trimmedName.isEmpty()) {
+            throw new IllegalArgumentException("Task name cannot be blank");
+        }
         return repository.findById(id).map(task -> {
-            task.setName(name);
+            repository.findByNameIgnoreCase(trimmedName).ifPresent(existing -> {
+                if (!existing.getId().equals(id))
+                    throw new IllegalArgumentException("Task with name " + trimmedName + " already exists");
+            });
+
+            task.setName(trimmedName);
             task.setCompleted(completed);
             return repository.save(task);
         });
