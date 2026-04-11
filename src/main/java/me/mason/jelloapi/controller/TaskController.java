@@ -1,8 +1,8 @@
 package me.mason.jelloapi.controller;
 
 import jakarta.validation.Valid;
-import me.mason.jelloapi.dto.CreateTaskRequest;
-import me.mason.jelloapi.dto.UpdateTaskRequest;
+import me.mason.jelloapi.dto.task.CreateTaskRequest;
+import me.mason.jelloapi.dto.task.UpdateTaskRequest;
 import me.mason.jelloapi.model.Task;
 import me.mason.jelloapi.service.TaskService;
 import org.springframework.http.HttpStatus;

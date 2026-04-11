@@ -1,4 +1,4 @@
-package me.mason.jelloapi.dto;
+package me.mason.jelloapi.dto.task;
 
 import jakarta.validation.constraints.NotNull;
 

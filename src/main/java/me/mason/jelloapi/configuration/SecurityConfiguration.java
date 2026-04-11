@@ -15,6 +15,8 @@ public class SecurityConfiguration {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/auth/register").permitAll()
+                        .requestMatchers("/auth/**").authenticated()
                         .requestMatchers("/tasks/**").authenticated()
                         .anyRequest().permitAll()
                 )
