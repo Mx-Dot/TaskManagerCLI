@@ -1,5 +1,6 @@
 package me.mason.jelloapi.controller;
 
+import jakarta.validation.Valid;
 import me.mason.jelloapi.dto.CreateTaskRequest;
 import me.mason.jelloapi.dto.UpdateTaskRequest;
 import me.mason.jelloapi.model.Task;
@@ -30,7 +31,7 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody CreateTaskRequest request) {
+    public ResponseEntity<Task> createTask(@Valid @RequestBody CreateTaskRequest request) {
         Task savedTask = taskService.createTask(request.name());
         return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
     }
@@ -43,8 +44,15 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTaskById(@PathVariable Long id, @RequestBody UpdateTaskRequest request) {
+    public ResponseEntity<Task> updateTaskById(@PathVariable Long id, @Valid @RequestBody UpdateTaskRequest request) {
         return taskService.updateTask(id, request.name(), request.completed())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Task> toggleTaskCompletion(@PathVariable Long id) {
+        return taskService.toggleTaskCompletion(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

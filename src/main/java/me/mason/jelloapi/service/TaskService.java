@@ -37,6 +37,13 @@ public class TaskService {
         });
     }
 
+    public Optional<Task> toggleTaskCompletion(Long id) {
+        return repository.findById(id).map(task -> {
+            task.setCompleted(!task.isCompleted());
+            return repository.save(task);
+        });
+    }
+
     public boolean deleteTaskById(Long id) {
         if (!repository.existsById(id)) {
             return false;

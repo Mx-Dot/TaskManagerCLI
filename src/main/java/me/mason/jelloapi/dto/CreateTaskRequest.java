@@ -1,4 +1,11 @@
 package me.mason.jelloapi.dto;
 
-public record CreateTaskRequest(String name) {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record CreateTaskRequest(
+        @NotBlank(message = "Name cannot be blank")
+        @Size(min = 3, max = 255, message = "Name must be between 3 and 255 characters")
+        String name
+) {
 }
