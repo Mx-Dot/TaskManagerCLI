@@ -1,5 +1,17 @@
 # JelloAPI
 
+## TODO
+
+- [ ] Add a mapper class for converting `Task` entities to `TaskResponse` DTOs so the `user` field is not exposed in API
+  responses.
+- [ ] Review all response payloads to ensure sensitive entity data is never returned directly.
+- [ ] Add DTOs/mappers for any remaining endpoints that still return entities.
+- [ ] Add API examples for authentication and task endpoints.
+- [ ] Add test coverage for mapper and response-layer behavior.
+- [ ] Document environment variables and local setup more clearly.
+
+---
+
 A RESTful backend API for task management and authentication, built with **Spring Boot**, **Spring Security**, **Spring
 Data JPA**, **Flyway**, **PostgreSQL**, and **Java 17**.
 
@@ -44,8 +56,11 @@ Data JPA**, **Flyway**, **PostgreSQL**, and **Java 17**.
 - `src/main/java/me/mason/jelloapi/dto` — request and response records
 - `src/main/java/me/mason/jelloapi/configuration` — security and JWT configuration
 - `src/main/java/me/mason/jelloapi/exception` — global error handling
+- `src/main/java/me/mason/jelloapi/mapper` — entity-to-DTO mapping helpers
 - `src/main/resources/db/migration` — Flyway migration scripts
 - `src/main/resources/application.properties` — application configuration
+
+---
 
 ## API Documentation
 
@@ -79,7 +94,7 @@ Data JPA**, **Flyway**, **PostgreSQL**, and **Java 17**.
 Before running the application, make sure you have:
 
 - **Java 17**
-- **PostgreSQL 14+** or compatible version
+- **PostgreSQL 14+** or a compatible version
 - A PostgreSQL database named `jelloapi`
 - Gradle wrapper support or a local Gradle installation
 

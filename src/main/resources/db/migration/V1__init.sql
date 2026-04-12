@@ -2,7 +2,9 @@ create table if not exists task
 (
     id        bigserial primary key,
     name      varchar(255) not null,
-    completed boolean      not null default false
+    completed boolean not null default false,
+    user_id   bigint  not null references app_user (id)
+        on delete cascade
 );
 
 create table if not exists app_user

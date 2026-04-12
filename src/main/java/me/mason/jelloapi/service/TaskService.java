@@ -1,5 +1,6 @@
 package me.mason.jelloapi.service;
 
+import me.mason.jelloapi.model.AppUser;
 import me.mason.jelloapi.model.Task;
 import me.mason.jelloapi.repository.TaskRepository;
 import org.springframework.stereotype.Service;
@@ -16,11 +17,11 @@ public class TaskService {
         this.repository = repository;
     }
 
-    public List<Task> getAllTasks() {
+    public List<Task> getAllTasks(AppUser user) {
         return repository.findAll();
     }
 
-    public Task createTask(String name) {
+    public Task createTask(AppUser user, String name) {
         final String trimmedName = name.trim();
 
         if (trimmedName.isEmpty()) {
@@ -34,19 +35,19 @@ public class TaskService {
         return repository.save(task);
     }
 
-    public Optional<Task> getTaskById(Long id) {
+    public Optional<Task> getTaskById(AppUser user, Long id) {
         return repository.findById(id);
     }
 
-    public Optional<Task> updateTask(Long id, String name, boolean completed) {
-        final String trimmedName = name.trim();
+    public Optional<Task> updateTask(AppUser user, Long id, String taskName, boolean completed) {
+        final String trimmedName = taskName.trim();
 
         if (trimmedName.isEmpty()) {
             throw new IllegalArgumentException("Task name cannot be blank");
         }
         return repository.findById(id).map(task -> {
-            repository.findByNameIgnoreCase(trimmedName).ifPresent(existing -> {
-                if (!existing.getId().equals(id))
+            repository.findByUserAndId(user, id).ifPresent(existing -> {
+                if (!existing.getName().equalsIgnoreCase(trimmedName))
                     throw new IllegalArgumentException("Task with name " + trimmedName + " already exists");
             });
 
@@ -56,14 +57,14 @@ public class TaskService {
         });
     }
 
-    public Optional<Task> toggleTaskCompletion(Long id) {
+    public Optional<Task> toggleTaskCompletion(AppUser user, Long id) {
         return repository.findById(id).map(task -> {
             task.setCompleted(!task.getCompleted());
             return repository.save(task);
         });
     }
 
-    public boolean deleteTaskById(Long id) {
+    public boolean deleteTaskById(AppUser user, Long id) {
         if (!repository.existsById(id)) {
             return false;
         }

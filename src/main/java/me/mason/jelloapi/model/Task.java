@@ -25,6 +25,10 @@ public class Task {
     @Column(nullable = false)
     private Boolean completed;
 
+    @Getter
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private AppUser user;
+
     protected Task() {
     }
 
