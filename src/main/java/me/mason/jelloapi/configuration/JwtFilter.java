@@ -78,8 +78,12 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
-        final String path = request.getServletPath();
-        return path.startsWith("/auth/register") || path.startsWith("/auth/login") || path.startsWith("/auth/refresh");
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        String path = request.getServletPath();
+
+        return "OPTIONS".equalsIgnoreCase(request.getMethod())
+                || path.equals("/auth/login")
+                || path.equals("/auth/register")
+                || path.equals("/auth/refresh");
     }
 }
