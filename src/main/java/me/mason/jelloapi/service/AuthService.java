@@ -37,7 +37,7 @@ public class AuthService {
     }
 
     public UserResponse register(String username, String password) {
-        String trimmedUsername = username.trim();
+        final String trimmedUsername = username.trim();
 
         if (trimmedUsername.isEmpty()) throw new IllegalArgumentException("Username cannot be blank");
 

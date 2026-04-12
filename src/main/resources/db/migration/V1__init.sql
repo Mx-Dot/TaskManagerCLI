@@ -12,3 +12,16 @@ create table if not exists app_user
     password varchar(255) not null,
     role     varchar(50)  not null
 );
+create table if not exists refresh_token
+(
+    id
+                bigserial
+        primary
+            key,
+    token
+                varchar(512)             not null unique,
+    expiry_date timestamp with time zone not null,
+    revoked     boolean                  not null default false,
+    user_id     bigint                   not null references app_user (id)
+        on delete cascade
+);
