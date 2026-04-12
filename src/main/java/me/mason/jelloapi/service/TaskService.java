@@ -2,7 +2,6 @@ package me.mason.jelloapi.service;
 
 import me.mason.jelloapi.model.Task;
 import me.mason.jelloapi.repository.TaskRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,8 +10,11 @@ import java.util.Optional;
 @Service
 public class TaskService {
 
-    @Autowired
-    private TaskRepository repository;
+    private final TaskRepository repository;
+
+    public TaskService(TaskRepository repository) {
+        this.repository = repository;
+    }
 
     public List<Task> getAllTasks() {
         return repository.findAll();

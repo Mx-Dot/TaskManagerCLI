@@ -2,7 +2,6 @@ package me.mason.jelloapi.service;
 
 import me.mason.jelloapi.model.AppUser;
 import me.mason.jelloapi.repository.AppUserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,8 +14,11 @@ import java.util.List;
 @Service
 public class AppUserDetailsService implements UserDetailsService {
 
-    @Autowired
-    private AppUserRepository repository;
+    private final AppUserRepository repository;
+
+    public AppUserDetailsService(AppUserRepository repository) {
+        this.repository = repository;
+    }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {

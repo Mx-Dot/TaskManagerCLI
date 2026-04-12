@@ -30,7 +30,7 @@ public class RefreshToken {
 
     @Getter
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, referencedColumnName = "id")
     private AppUser user;
 
     protected RefreshToken() {

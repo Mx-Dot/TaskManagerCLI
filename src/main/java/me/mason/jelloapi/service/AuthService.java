@@ -6,7 +6,6 @@ import me.mason.jelloapi.model.AppUser;
 import me.mason.jelloapi.model.RefreshToken;
 import me.mason.jelloapi.repository.AppUserRepository;
 import me.mason.jelloapi.repository.RefreshTokenRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,20 +17,23 @@ import java.util.UUID;
 public class AuthService {
 
     private final PasswordEncoder passwordEncoder;
-    @Autowired
-    private AppUserRepository repository;
+    private final AppUserRepository userRepository;
     private final long refreshTokenExpirationMs;
-    @Autowired
-    private JWTService jWTService;
-    @Autowired
-    private RefreshTokenRepository refreshTokenRepository;
+    private final JWTService jwtService;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     public AuthService(
             PasswordEncoder passwordEncoder,
+            AppUserRepository userRepository,
+            JWTService jwtService,
+            RefreshTokenRepository refreshTokenRepository,
             @Value("${security.jwt.refresh-token-expiration-ms}") long refreshTokenExpirationMs
     ) {
         this.passwordEncoder = passwordEncoder;
+        this.userRepository = userRepository;
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
+        this.jwtService = jwtService;
+        this.refreshTokenRepository = refreshTokenRepository;
     }
 
     public UserResponse register(String username, String password) {
@@ -39,36 +41,37 @@ public class AuthService {
 
         if (trimmedUsername.isEmpty()) throw new IllegalArgumentException("Username cannot be blank");
 
-        if (repository.existsByUsername(trimmedUsername)) throw new IllegalArgumentException("Username already exists");
+        if (userRepository.existsByUsername(trimmedUsername))
+            throw new IllegalArgumentException("Username already exists");
 
         final AppUser user = new AppUser(trimmedUsername, passwordEncoder.encode(password), "USER");
-        final AppUser savedUser = repository.save(user);
+        final AppUser savedUser = userRepository.save(user);
 
         return new UserResponse(savedUser.getId(), savedUser.getUsername(), savedUser.getRole());
     }
 
     public UserResponse getCurrentUser(String username) {
-        final AppUser user = repository.findByUsername(username)
+        final AppUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         return new UserResponse(user.getId(), user.getUsername(), user.getRole());
     }
 
     public TokenResponse login(String username, String password) {
-        final AppUser user = repository.findByUsername(username)
+        final AppUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
 
         if (!passwordEncoder.matches(password, user.getPassword()))
             throw new IllegalArgumentException("Invalid credentials");
 
-        final String token = jWTService.generateToken(user.getUsername());
+        final String token = jwtService.generateToken(user.getUsername());
         final String refreshTokenValue = UUID.randomUUID().toString();
         final RefreshToken refreshToken = new RefreshToken(
                 refreshTokenValue,
                 Instant.now().plusMillis(refreshTokenExpirationMs),
                 user
         );
-        return new TokenResponse(token, refreshTokenValue, "Bearer", jWTService.getExpirationTime());
+        return new TokenResponse(token, refreshTokenValue, "Bearer", jwtService.getExpirationTime());
     }
 
     public TokenResponse refreshToken(String refreshTokenValue) {
@@ -89,8 +92,8 @@ public class AuthService {
                 user
         );
         refreshTokenRepository.save(newRefreshToken);
-        final String newAccessToken = jWTService.generateToken(user.getUsername());
-        return new TokenResponse(newAccessToken, newRefreshTokenValue, "Bearer", jWTService.getExpirationTime());
+        final String newAccessToken = jwtService.generateToken(user.getUsername());
+        return new TokenResponse(newAccessToken, newRefreshTokenValue, "Bearer", jwtService.getExpirationTime());
     }
 
     public void logout(String refreshTokenValue) {
