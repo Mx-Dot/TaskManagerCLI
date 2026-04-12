@@ -32,9 +32,10 @@ public class Task {
     protected Task() {
     }
 
-    public Task(String name) {
+    public Task(String name, AppUser user) {
         this.name = name;
         this.completed = false;
+        this.user = user;
     }
 
     @Override

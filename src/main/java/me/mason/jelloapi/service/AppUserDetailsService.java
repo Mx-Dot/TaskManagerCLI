@@ -1,5 +1,6 @@
 package me.mason.jelloapi.service;
 
+import me.mason.jelloapi.exception.BadRequestException;
 import me.mason.jelloapi.model.AppUser;
 import me.mason.jelloapi.repository.AppUserRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -23,7 +24,7 @@ public class AppUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         final AppUser user = repository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
+                .orElseThrow(() -> new BadRequestException("User not found with username: " + username));
 
         return User.builder()
                 .username(user.getUsername())
@@ -34,6 +35,6 @@ public class AppUserDetailsService implements UserDetailsService {
 
     public AppUser findByUsername(String username) {
         return repository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
+                .orElseThrow(() -> new BadRequestException("User not found with username: " + username));
     }
 }

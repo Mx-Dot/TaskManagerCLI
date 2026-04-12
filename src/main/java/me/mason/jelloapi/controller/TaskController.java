@@ -2,10 +2,10 @@ package me.mason.jelloapi.controller;
 
 import jakarta.validation.Valid;
 import me.mason.jelloapi.dto.task.CreateTaskRequest;
+import me.mason.jelloapi.dto.task.TaskResponse;
 import me.mason.jelloapi.dto.task.UpdateTaskRequest;
 import me.mason.jelloapi.model.AppUser;
-import me.mason.jelloapi.model.Task;
-import me.mason.jelloapi.service.AppUserDetailsService;
+import me.mason.jelloapi.service.CurrentUserService;
 import me.mason.jelloapi.service.TaskService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,17 +19,17 @@ import java.util.List;
 public class TaskController {
 
     private final TaskService taskService;
-    private final AppUserDetailsService userService;
+    private final CurrentUserService userService;
 
-    public TaskController(TaskService taskService, AppUserDetailsService userService) {
+    public TaskController(TaskService taskService, CurrentUserService userService) {
         this.taskService = taskService;
         this.userService = userService;
     }
 
     @GetMapping
-    public ResponseEntity<List<Task>> getAllTasks(Authentication authentication) {
-        final AppUser user = userService.findByUsername(authentication.getName());
-        final List<Task> tasks = taskService.getAllTasks(user);
+    public ResponseEntity<List<TaskResponse>> getAllTasks() {
+        final AppUser user = userService.getCurrentUser();
+        final List<TaskResponse> tasks = taskService.getAllTasks(user);
 
         if (tasks.isEmpty()) {
             return ResponseEntity.noContent().build();
@@ -38,21 +38,20 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(
-            @Valid @RequestBody CreateTaskRequest request,
-            Authentication authentication
+    public ResponseEntity<TaskResponse> createTask(
+            @Valid @RequestBody CreateTaskRequest request
     ) {
-        final AppUser user = userService.findByUsername(authentication.getName());
-        final Task savedTask = taskService.createTask(user, request.name());
+        final AppUser user = userService.getCurrentUser();
+        final TaskResponse savedTask = taskService.createTask(user, request.name());
         return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(
+    public ResponseEntity<TaskResponse> getTaskById(
             @PathVariable Long id,
             Authentication authentication
     ) {
-        final AppUser user = userService.findByUsername(authentication.getName());
+        final AppUser user = userService.getCurrentUser();
 
         return taskService.getTaskById(user, id)
                 .map(ResponseEntity::ok)
@@ -60,12 +59,11 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTaskById(
+    public ResponseEntity<TaskResponse> updateTaskById(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateTaskRequest request,
-            Authentication authentication
+            @Valid @RequestBody UpdateTaskRequest request
     ) {
-        final AppUser user = userService.findByUsername(authentication.getName());
+        final AppUser user = userService.getCurrentUser();
 
         return taskService.updateTask(user, id, request.name(), request.completed())
                 .map(ResponseEntity::ok)
@@ -73,11 +71,10 @@ public class TaskController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Task> toggleTaskCompletion(
-            @PathVariable Long id,
-            Authentication authentication
+    public ResponseEntity<TaskResponse> toggleTaskCompletion(
+            @PathVariable Long id
     ) {
-        final AppUser user = userService.findByUsername(authentication.getName());
+        final AppUser user = userService.getCurrentUser();
 
         return taskService.toggleTaskCompletion(user, id)
                 .map(ResponseEntity::ok)
@@ -86,10 +83,9 @@ public class TaskController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTaskById(
-            @PathVariable Long id,
-            Authentication authentication
+            @PathVariable Long id
     ) {
-        final AppUser user = userService.findByUsername(authentication.getName());
+        final AppUser user = userService.getCurrentUser();
         final boolean deleted = taskService.deleteTaskById(user, id);
 
         if (!deleted) {

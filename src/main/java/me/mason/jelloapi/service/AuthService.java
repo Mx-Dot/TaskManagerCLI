@@ -2,6 +2,9 @@ package me.mason.jelloapi.service;
 
 import me.mason.jelloapi.dto.user.TokenResponse;
 import me.mason.jelloapi.dto.user.UserResponse;
+import me.mason.jelloapi.exception.BadRequestException;
+import me.mason.jelloapi.exception.InvalidTokenException;
+import me.mason.jelloapi.mapping.UserMapper;
 import me.mason.jelloapi.model.AppUser;
 import me.mason.jelloapi.model.RefreshToken;
 import me.mason.jelloapi.repository.AppUserRepository;
@@ -22,6 +25,8 @@ public class AuthService {
     private final JWTService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final TokenBlacklistService tokenBlacklistService;
+    private final CurrentUserService userService;
+    private final UserMapper mapper;
 
     public AuthService(
             PasswordEncoder passwordEncoder,
@@ -29,13 +34,19 @@ public class AuthService {
             JWTService jwtService,
             RefreshTokenRepository refreshTokenRepository,
             @Value("${security.jwt.refresh-token-expiration-ms}") long refreshTokenExpirationMs,
-            TokenBlacklistService tokenBlacklistService) {
+            TokenBlacklistService tokenBlacklistService,
+            CurrentUserService userService,
+            UserMapper mapper
+    ) {
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.tokenBlacklistService = tokenBlacklistService;
+        this.userService = userService;
+        this.mapper = mapper;
+
     }
 
     public UserResponse register(String username, String password) {
@@ -46,25 +57,30 @@ public class AuthService {
         if (userRepository.existsByUsername(trimmedUsername))
             throw new IllegalArgumentException("Username already exists");
 
-        final AppUser user = new AppUser(trimmedUsername, passwordEncoder.encode(password), "USER");
+        final AppUser user = new AppUser(
+                trimmedUsername,
+                passwordEncoder.encode(password),
+                "USER"
+        );
+
         final AppUser savedUser = userRepository.save(user);
 
-        return new UserResponse(savedUser.getId(), savedUser.getUsername(), savedUser.getRole());
+        return mapper.toResponse(savedUser);
     }
 
     public UserResponse getCurrentUser(String username) {
         final AppUser user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new BadRequestException("User not found"));
 
         return new UserResponse(user.getId(), user.getUsername(), user.getRole());
     }
 
     public TokenResponse login(String username, String password) {
         final AppUser user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
+                .orElseThrow(() -> new BadRequestException("Invalid credentials"));
 
         if (!passwordEncoder.matches(password, user.getPassword()))
-            throw new IllegalArgumentException("Invalid credentials");
+            throw new BadRequestException("Invalid credentials");
 
         final String token = jwtService.generateToken(user.getUsername());
         final String refreshTokenValue = UUID.randomUUID().toString();
@@ -73,15 +89,17 @@ public class AuthService {
                 Instant.now().plusMillis(refreshTokenExpirationMs),
                 user
         );
+        refreshTokenRepository.save(refreshToken);
         return new TokenResponse(token, refreshTokenValue, "Bearer", jwtService.getExpirationTime());
     }
 
     public TokenResponse refreshToken(String refreshTokenValue) {
+        System.out.println("TOKEN RECEIVED: " + refreshTokenValue);
         final RefreshToken storedToken = refreshTokenRepository.findByToken(refreshTokenValue)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid refresh token"));
+                .orElseThrow(() -> new InvalidTokenException("Invalid refresh token"));
 
         if (storedToken.isRevoked() || storedToken.isExpired())
-            throw new IllegalArgumentException("Refresh token expired");
+            throw new InvalidTokenException("Refresh token expired");
 
         final AppUser user = storedToken.getUser();
         storedToken.setRevoked(true);
@@ -109,5 +127,10 @@ public class AuthService {
             token.setRevoked(true);
             refreshTokenRepository.save(token);
         });
+    }
+
+    public UserResponse getCurrentUser() {
+        final AppUser user = userService.getCurrentUser();
+        return mapper.toResponse(user);
     }
 }

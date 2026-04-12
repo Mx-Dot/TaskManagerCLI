@@ -2,10 +2,10 @@
 
 ## TODO
 
-- [ ] Add a mapper class for converting `Task` entities to `TaskResponse` DTOs so the `user` field is not exposed in API
+- [x] Add a mapper class for converting `Task` entities to `TaskResponse` DTOs so the `user` field is not exposed in API
   responses.
-- [ ] Review all response payloads to ensure sensitive entity data is never returned directly.
-- [ ] Add DTOs/mappers for any remaining endpoints that still return entities.
+- [x] Review all response payloads to ensure sensitive entity data is never returned directly.
+- [x] Add DTOs/mappers for any remaining endpoints that still return entities.
 - [ ] Add API examples for authentication and task endpoints.
 - [ ] Add test coverage for mapper and response-layer behavior.
 - [ ] Document environment variables and local setup more clearly.

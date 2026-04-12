@@ -11,7 +11,7 @@ import java.util.Optional;
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
-    boolean existsByNameIgnoreCase(String name);
+    boolean existsByUserAndNameIgnoreCase(AppUser user, String name);
 
     List<Task> findAllByUser(AppUser user);
 
