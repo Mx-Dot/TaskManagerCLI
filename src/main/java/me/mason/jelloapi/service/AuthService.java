@@ -21,19 +21,21 @@ public class AuthService {
     private final long refreshTokenExpirationMs;
     private final JWTService jwtService;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final TokenBlacklistService tokenBlacklistService;
 
     public AuthService(
             PasswordEncoder passwordEncoder,
             AppUserRepository userRepository,
             JWTService jwtService,
             RefreshTokenRepository refreshTokenRepository,
-            @Value("${security.jwt.refresh-token-expiration-ms}") long refreshTokenExpirationMs
-    ) {
+            @Value("${security.jwt.refresh-token-expiration-ms}") long refreshTokenExpirationMs,
+            TokenBlacklistService tokenBlacklistService) {
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
         this.jwtService = jwtService;
         this.refreshTokenRepository = refreshTokenRepository;
+        this.tokenBlacklistService = tokenBlacklistService;
     }
 
     public UserResponse register(String username, String password) {
@@ -96,10 +98,16 @@ public class AuthService {
         return new TokenResponse(newAccessToken, newRefreshTokenValue, "Bearer", jwtService.getExpirationTime());
     }
 
-    public void logout(String refreshTokenValue) {
-        final RefreshToken storedToken = refreshTokenRepository.findByToken(refreshTokenValue)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid refresh token"));
-        storedToken.setRevoked(true);
-        refreshTokenRepository.save(storedToken);
+    public void logout(String accessToken, String refreshTokenValue) {
+        if (accessToken != null && jwtService.isValid(accessToken)) {
+            final String tokenId = jwtService.getTokenId(accessToken);
+            final Instant expiresAt = jwtService.getExpirationDate(accessToken).toInstant();
+            tokenBlacklistService.blacklist(tokenId, expiresAt);
+        }
+
+        refreshTokenRepository.findByToken(refreshTokenValue).ifPresent(token -> {
+            token.setRevoked(true);
+            refreshTokenRepository.save(token);
+        });
     }
 }
